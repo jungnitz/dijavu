@@ -62,7 +62,7 @@ impl Injector {
 }
 
 /// A handle to a value (injectable, field, ...) that is stored within an [`Injector`].
-pub struct InjectorHandle<T: 'static>(Yoke<&'static T, Option<Arc<Injectables>>>);
+pub struct InjectorHandle<T: ?Sized + 'static>(Yoke<&'static T, Option<Arc<Injectables>>>);
 
 impl InjectorHandle<()> {
     #[expect(clippy::new_without_default, reason = "makes no sense semantically")]
@@ -71,13 +71,13 @@ impl InjectorHandle<()> {
     }
 }
 
-impl<T: 'static> InjectorHandle<T> {
-    pub fn map<New>(self, f: impl FnOnce(&T) -> &New) -> InjectorHandle<New> {
+impl<T: ?Sized + 'static> InjectorHandle<T> {
+    pub fn map<New: ?Sized>(self, f: impl FnOnce(&T) -> &New) -> InjectorHandle<New> {
         InjectorHandle(Yoke::map_project(self.0, |value, _| f(value)))
     }
 }
 
-impl<T: 'static> Deref for InjectorHandle<T> {
+impl<T: ?Sized + 'static> Deref for InjectorHandle<T> {
     type Target = T;
 
     fn deref(&self) -> &Self::Target {
@@ -85,7 +85,7 @@ impl<T: 'static> Deref for InjectorHandle<T> {
     }
 }
 
-impl<T: 'static> Clone for InjectorHandle<T> {
+impl<T: ?Sized + 'static> Clone for InjectorHandle<T> {
     fn clone(&self) -> Self {
         Self(self.0.clone())
     }
